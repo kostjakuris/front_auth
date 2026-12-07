@@ -1,26 +1,27 @@
-import React, { FC } from 'react';
-import { IconProps } from './Edit';
+import React, { FC } from 'react'
+import { IconProps } from './Edit'
 
 interface BackArrowProps extends IconProps {
-  onClickFn: () => void;
-  fill?: string;
+   onClickFn: () => void
+   fill?: string
 }
 
-const Back: FC<BackArrowProps> = ({onClickFn, fill, className}) => {
-  return (
-    <svg
-      className={`-rotate-90 cursor-pointer ${className}`}
-      onClick={onClickFn}
-      width='30px'
-      height='30px'
-      fill={fill || 'white'}
-      id='_1-Arrow_Up'
-      data-name='1-Arrow Up'
-      xmlns='http://www.w3.org/2000/svg'
-      viewBox='0 0 32 32'>
-      <path d='M26.71,10.29l-10-10a1,1,0,0,0-1.41,0l-10,10,1.41,1.41L15,3.41V32h2V3.41l8.29,8.29Z' />
-    </svg>
-  );
-};
+const Back: FC<BackArrowProps> = ({ onClickFn, fill, className }) => {
+   return (
+      <svg
+         className={`-rotate-90 cursor-pointer ${className}`}
+         onClick={onClickFn}
+         width="30px"
+         height="30px"
+         fill={fill || 'white'}
+         id="_1-Arrow_Up"
+         data-name="1-Arrow Up"
+         xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 0 32 32"
+      >
+         <path d="M26.71,10.29l-10-10a1,1,0,0,0-1.41,0l-10,10,1.41,1.41L15,3.41V32h2V3.41l8.29,8.29Z" />
+      </svg>
+   )
+}
 
-export default Back;
+export default Back
