@@ -75,7 +75,7 @@ export const useSendMessage = () => {
 
    const sendFile = async ({ file, folder, storageName, type, metadata, fileName, fileSize }: SendFileParams) => {
       const room = await resolveRoomData()
-      const { url, fullPath } = await uploadToStorage(room.roomName ?? '', folder, storageName, file, metadata)
+      const { url, fullPath } = await uploadToStorage(room.roomId, folder, storageName, file, metadata)
       emitMessage(room, { content: url, type, fullPath, fileName, fileSize }, isReplaceMessage ? 'replace' : null)
       if (isReplaceMessage) {
          dispatch(setIsReplaceMessage(false))

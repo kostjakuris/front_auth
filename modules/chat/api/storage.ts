@@ -12,20 +12,41 @@ const upload = async (path: string, file: Blob, metadata?: UploadMetadata) => {
    return { url, fullPath: fileRef.fullPath }
 }
 
-export const uploadToStorage = (roomName: string, folder: StorageFolder, fileName: string, file: Blob, metadata?: UploadMetadata) =>
-   upload(`${roomName}/${folder}/${fileName + v4()}`, file, metadata)
+/** Folder of a room's files. Keyed by id, not name: names can repeat and change. */
+const getRoomFolder = (roomId: number) => {
+   // Without a valid id the path would point at the bucket root.
+   if (!Number.isInteger(roomId) || roomId <= 0) {
+      throw new Error(`Invalid room id: ${roomId}`)
+   }
+   return `rooms/${roomId}`
+}
 
-export const uploadRoomAvatar = async (file: File) => {
-   const { url } = await upload(`/rooms/avatars/${file.name + v4()}`, file, {
+export const uploadToStorage = (roomId: number, folder: StorageFolder, fileName: string, file: Blob, metadata?: UploadMetadata) =>
+   upload(`${getRoomFolder(roomId)}/${folder}/${fileName + v4()}`, file, metadata)
+
+/** Uploads the avatar into the room folder, so deleting the room removes it too. */
+export const uploadRoomAvatar = async (roomId: number, file: File) => {
+   const { url } = await upload(`${getRoomFolder(roomId)}/avatar/${file.name + v4()}`, file, {
       contentType: file.type,
       contentDisposition: file.name,
    })
    return url
 }
 
+/** Deletes a file by its download URL. Only logs failures: a leftover file must not break the action. */
+export const deleteFileByUrl = async (url: string) => {
+   // An empty URL would reference the bucket root.
+   if (!url) return
+   try {
+      await deleteObject(ref(storage, url))
+   } catch (error) {
+      console.error('Failed to delete file', url, error)
+   }
+}
+
 export const deleteFiles = (paths: string[]) => Promise.allSettled(paths.map((path) => deleteObject(ref(storage, path))))
 
-export const deleteFolder = (folderPath: string) => {
+const deleteFolder = (folderPath: string) => {
    const folderRef = ref(storage, folderPath)
    listAll(folderRef).then((result) => {
       result.prefixes.forEach((subFolderRef) => {
@@ -36,3 +57,5 @@ export const deleteFolder = (folderPath: string) => {
       })
    })
 }
+
+export const deleteRoomFolder = (roomId: number) => deleteFolder(getRoomFolder(roomId))

@@ -2,7 +2,7 @@
 import { useAppSelector } from '@/shared/lib'
 
 import { useDeleteRoomMutation } from '../../api/roomApi'
-import { deleteFolder } from '../../api/storage'
+import { deleteRoomFolder } from '../../api/storage'
 import { useCloseRoom } from './useCloseRoom'
 
 /** Deletes `chosenRoom` together with its files, and closes it if it is currently open. */
@@ -12,8 +12,14 @@ export const useDeleteRoom = () => {
    const { closeRoom } = useCloseRoom()
 
    const deleteChosenRoom = async () => {
-      await deleteRoom({ id: Number(chosenRoom?.id), ownerId: Number(chosenRoom?.ownerId), roomType: chosenRoom?.type })
-      deleteFolder(String(chosenRoom?.name))
+      try {
+         await deleteRoom({ id: Number(chosenRoom?.id), ownerId: Number(chosenRoom?.ownerId), roomType: chosenRoom?.type }).unwrap()
+      } catch (error) {
+         // The room still exists on the backend, so its files must stay too.
+         console.error('Failed to delete room', error)
+         return
+      }
+      deleteRoomFolder(Number(chosenRoom?.id))
       if (chosenRoom?.id === currentRoom?.id) {
          closeRoom()
       }
