@@ -5,15 +5,17 @@ import dayjs from 'dayjs'
 import { motion } from 'framer-motion'
 import { FadeLoader } from 'react-spinners'
 
-import { useAppDispatch, useAppSelector, useContextMenu } from '@/shared/lib'
+import DeleteModal from '@/modules/chat/ui/modals/DeleteModal'
+
+import { useAppSelector, useContextMenu } from '@/shared/lib'
 import { ContextMenu, ContextMenuButton, useModal } from '@/shared/ui'
 
+import { Delete } from '@/public/images/Delete'
 import Git from '@/public/images/Git'
 
 import { useGetAllMessageVersionsQuery } from '../../api/roomApi'
 import { scrollToBottom } from '../../lib/scrollToBottom'
 import { useChatContext } from '../../model/chatContext'
-import { setCurrentMessageId, setMessageUserId } from '../../model/messages/messagesSlice'
 import { messageConfig } from '../chatRoom/messageConfig/MessageConfig'
 import ChangeMessageVersionModal from './ChangeMessageVersionModal'
 
@@ -32,7 +34,6 @@ const MessageVersionsModal = () => {
    const { currentRoom } = useAppSelector((state) => state.rooms)
    const { currentUserId } = useChatContext()
 
-   const dispatch = useAppDispatch()
    const { closeModal, openModal } = useModal()
 
    const isOwner = currentUserId === Number(messageUserId)
@@ -40,17 +41,19 @@ const MessageVersionsModal = () => {
       messageText: string
       type: string
       fullPath: string
-      messageId: string
+      versionId: string
       userId: string
       isUpdated: boolean
       fileName: string
       fileSize: string
    }>()
 
+   // The selected version stays local: `currentMessageId` in the store must keep pointing at the chat message,
+   // the versions query above and the version actions depend on it.
    const onContextMenu = (
       event: any,
       message: string,
-      messageId: string,
+      versionId: string,
       userId: string,
       type: string,
       fullPath: string,
@@ -62,15 +65,12 @@ const MessageVersionsModal = () => {
          messageText: message,
          type,
          fullPath,
-         messageId,
+         versionId,
          userId,
          isUpdated,
          fileName,
          fileSize,
       })
-
-      dispatch(setCurrentMessageId(messageId))
-      dispatch(setMessageUserId(userId))
    }
 
    const messageButtons: ContextMenuButton[] = [
@@ -89,6 +89,14 @@ const MessageVersionsModal = () => {
                           fileSize={contextMenu.fileSize}
                        />
                     )
+                    closeContextMenu()
+                 },
+              },
+              {
+                 label: 'Delete',
+                 icon: <Delete className={'w-[20px] h-[20px] mr-2 mb-0.5'} />,
+                 onClick: () => {
+                    openModal(<DeleteModal location="version" versionId={contextMenu.versionId} />)
                     closeContextMenu()
                  },
               },
@@ -120,7 +128,7 @@ const MessageVersionsModal = () => {
                      )}
                      <div className={'max-w-full mt-[20px] pt-[5px]'}>
                         {messageConfig[element.type as keyof typeof messageConfig]({
-                           id: String(currentMessageId),
+                           id: element._id,
                            messages: data,
                            createdAt: element.createdAt,
                            fullPath: element.fullPath,

@@ -12,7 +12,6 @@ export const useRoomMessages = () => {
    const dispatch = useAppDispatch()
    const { currentRoom } = useAppSelector((state) => state.rooms)
    const { messages } = useAppSelector((state) => state.messages)
-   console.log(currentRoom?.id, 'id')
    const { data: messageData } = useGetAllMessagesQuery(currentRoom?.id ? String(currentRoom?.id) : '', {
       skip: !currentRoom?.id,
       refetchOnMountOrArgChange: true,

@@ -26,6 +26,14 @@ export const roomApi = createApi({
          }),
          providesTags: (result, error, id) => [{ type: 'MessageVersions', id }],
       }),
+      deleteMessageVersion: build.mutation<{ messageId: string; unusedFullPath: string | null }, { versionId: string; messageId: string }>({
+         query: ({ versionId }) => ({
+            url: '/message/version',
+            method: 'DELETE',
+            body: { versionId },
+         }),
+         invalidatesTags: (result, error, { messageId }) => [{ type: 'MessageVersions', id: messageId }],
+      }),
       getCurrentRoomInfo: build.query({
          query: (id: string) => ({
             url: `/room/current-room?id=${id}`,
@@ -90,4 +98,5 @@ export const {
    useSearchRoomsQuery,
    useCreateNewDirectRoomMutation,
    useGetAllMessageVersionsQuery,
+   useDeleteMessageVersionMutation,
 } = roomApi
