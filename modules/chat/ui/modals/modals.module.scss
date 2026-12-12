@@ -71,14 +71,10 @@
    }
 }
 
+// Fixed width: otherwise the modal is sized by its widest child, and a video changes its
+// intrinsic width (300px placeholder → real size) after loading, resizing every other block
 .messagesModal {
-   img {
-      max-width: 350px;
-      max-height: 400px;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-   }
+   width: min(450px, calc(100vw - 32px));
 }
 
 .createModal {
@@ -93,9 +89,6 @@
    &__submit {
       width: 100%;
       background: linear-gradient(90deg, #9890e3 0%, #b1f4cf 100%);
-   }
-
-   &__submit {
       color: black;
       cursor: pointer;
       padding: 8px 40px;

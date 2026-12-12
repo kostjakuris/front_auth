@@ -130,7 +130,7 @@ export const messageConfig: Record<MessageType, (props: MessageProps) => JSX.Ele
          >
             {showNickname && <p className={`${msgStyles.nickname} text-green-400`}>{username}</p>}
             <div className={`relative ${!showNickname ? 'pt-[13px]!' : ''}`}>
-               <img onLoad={() => scrollFn?.(timeOutRef, elementRef)} className={'w-fit h-fit' + ' rounded-[10px]'} src={message} alt={message} />
+               <img onLoad={() => scrollFn?.(timeOutRef, elementRef)} className={'w-full rounded-[10px]'} src={message} alt={message} />
                <MessageTime
                   createdAt={createdAt}
                   updatedAt={updatedAt}
@@ -173,7 +173,7 @@ export const messageConfig: Record<MessageType, (props: MessageProps) => JSX.Ele
          >
             {showNickname && <p className={`${msgStyles.nickname} text-green-400`}>{username}</p>}
             <div className={`relative ${!showNickname ? 'pt-[13px]!' : ''}`}>
-               <video onLoadedData={() => scrollFn?.(timeOutRef, elementRef)} controls className={'w-fit h-fit' + ' rounded-[10px]'}>
+               <video onLoadedData={() => scrollFn?.(timeOutRef, elementRef)} controls className={'w-full' + ' rounded-[10px]'}>
                   <source src={message} />
                </video>
                <MessageTime

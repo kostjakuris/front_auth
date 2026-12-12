@@ -116,42 +116,46 @@ const MessageVersionsModal = () => {
       <motion.div className={styles.messagesModal} initial={{ scale: 0.7 }} animate={{ scale: 1 }} transition={{ duration: 0.4 }}>
          <p className={'text-white text-center mb-[20px]'}>Message previous versions</p>
          <div className={`${messageStyles.message_container} !max-h-[calc(100dvh-250px)] px-[10px]!`}>
-            {data?.map((element: any, index: number) => {
-               const prev = data?.[index - 1]
-               const isSameDay = prev ? dayjs(element.createdAt).isSame(dayjs(prev.createdAt), 'day') : false
-               return (
-                  <div key={element._id}>
-                     {!isSameDay && (
-                        <p className={'text-[#67667a] py-[25px] font-normal text-center text-[14px]'}>
-                           {dayjs(element.createdAt).format('dddd, MM.DD.YYYY')}
-                        </p>
-                     )}
-                     <div className={'max-w-full mt-[20px] pt-[5px]'}>
-                        {messageConfig[element.type as keyof typeof messageConfig]({
-                           id: element._id,
-                           messages: data,
-                           createdAt: element.createdAt,
-                           fullPath: element.fullPath,
-                           isUpdated: element.isUpdated,
-                           changeKind: element.changeKind,
-                           message: element.message,
-                           fileName: element.fileName,
-                           fileSize: element.fileSize,
-                           roomId: Number(currentRoom?.id),
-                           updatedAt: element.updatedAt,
-                           messageUserId: element.userId,
-                           timeOutRef: scrollTimeoutRef,
-                           elementRef: bottomRef,
-                           type: element.type,
-                           userId: Number(element.userId),
-                           username: element.username,
-                           scrollFn: scrollToBottom,
-                           contextMenuFn: onContextMenu,
-                        })}
+            {data.length > 0 ? (
+               data?.map((element: any, index: number) => {
+                  const prev = data?.[index - 1]
+                  const isSameDay = prev ? dayjs(element.createdAt).isSame(dayjs(prev.createdAt), 'day') : false
+                  return (
+                     <div key={element._id}>
+                        {!isSameDay && (
+                           <p className={'text-[#67667a] py-[25px] font-normal text-center text-[14px]'}>
+                              {dayjs(element.createdAt).format('dddd, MM.DD.YYYY')}
+                           </p>
+                        )}
+                        <div className={'max-w-full mt-[20px] pt-[5px]'}>
+                           {messageConfig[element.type as keyof typeof messageConfig]({
+                              id: element._id,
+                              messages: data,
+                              createdAt: element.createdAt,
+                              fullPath: element.fullPath,
+                              isUpdated: element.isUpdated,
+                              changeKind: element.changeKind,
+                              message: element.message,
+                              fileName: element.fileName,
+                              fileSize: element.fileSize,
+                              roomId: Number(currentRoom?.id),
+                              updatedAt: element.updatedAt,
+                              messageUserId: element.userId,
+                              timeOutRef: scrollTimeoutRef,
+                              elementRef: bottomRef,
+                              type: element.type,
+                              userId: Number(element.userId),
+                              username: element.username,
+                              scrollFn: scrollToBottom,
+                              contextMenuFn: onContextMenu,
+                           })}
+                        </div>
                      </div>
-                  </div>
-               )
-            })}
+                  )
+               })
+            ) : (
+               <p className={'text-white text-center mb-[20px]'}>This message has no versions right now!</p>
+            )}
             <div ref={bottomRef} />
             <ContextMenu closeContextMenu={closeContextMenu} contextMenu={contextMenu} buttons={messageButtons} />
          </div>

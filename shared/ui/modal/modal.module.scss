@@ -1,16 +1,22 @@
-.modal {
-   height: 100vh;
-   width: 100vw;
+.modalRoot {
    position: fixed;
-   top: 0;
-   left: 0;
-   transition: 0.5s;
+   inset: 0;
    z-index: 7;
-   background-color: rgba(0, 0, 0, 0.5);
+}
+
+.modal {
+   position: absolute;
+   inset: 0;
+   background-color: transparent;
    display: flex;
    justify-content: center;
    align-items: center;
    pointer-events: all;
    flex-direction: column;
    overflow: hidden;
+}
+
+// Only the top layer dims what is below it, so the dimming doesn't stack up with every open modal
+.modal_top {
+   background-color: rgba(0, 0, 0, 0.5);
 }

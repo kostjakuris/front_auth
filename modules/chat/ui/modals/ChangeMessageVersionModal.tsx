@@ -1,7 +1,8 @@
 'use client'
-import React from 'react'
+import React, { useState } from 'react'
 
 import { motion } from 'framer-motion'
+import { ClipLoader } from 'react-spinners'
 
 import { useAppSelector } from '@/shared/lib'
 import { useModal } from '@/shared/ui'
@@ -20,23 +21,32 @@ interface ChangeMessageVersionModalProps {
 }
 
 const ChangeMessageVersionModal = ({ message, type, fullPath, fileName, fileSize }: ChangeMessageVersionModalProps) => {
-   const { closeModal } = useModal()
+   const { closeAllModals, closeModal } = useModal()
    const { currentMessageId } = useAppSelector((state) => state.messages)
    const { currentUserId } = useChatContext()
    const socket = getSocket()
+   const [isChangingVersion, setIsChangingVersion] = useState(false)
+
    const { currentRoom } = useAppSelector((state) => state.rooms)
    const changeMessageVersion = () => {
-      socket.emit('changeMessageVersion', {
-         messageId: currentMessageId,
-         userId: currentUserId,
-         roomName: currentRoom?.name,
-         message,
-         type,
-         fullPath,
-         fileName,
-         fileSize,
-      })
-      closeModal()
+      try {
+         setIsChangingVersion(true)
+         socket.emit('changeMessageVersion', {
+            messageId: currentMessageId,
+            userId: currentUserId,
+            roomName: currentRoom?.name,
+            message,
+            type,
+            fullPath,
+            fileName,
+            fileSize,
+         })
+         closeAllModals()
+      } catch {
+         setIsChangingVersion(false)
+      } finally {
+         setIsChangingVersion(false)
+      }
    }
 
    return (
@@ -46,8 +56,9 @@ const ChangeMessageVersionModal = ({ message, type, fullPath, fileName, fileSize
             <button className={styles.delete__cancelButton} onClick={closeModal}>
                Cancel
             </button>
-            <button className={styles.delete__deleteButton} onClick={changeMessageVersion}>
-               OK
+            <button className={styles.delete__deleteButton} onClick={changeMessageVersion} disabled={isChangingVersion}>
+               <span className={isChangingVersion ? 'invisible' : undefined}>OK</span>
+               {isChangingVersion && <ClipLoader size={18} color={'white'} cssOverride={{ display: 'block' }} />}
             </button>
          </div>
       </motion.div>

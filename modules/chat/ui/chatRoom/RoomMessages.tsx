@@ -109,9 +109,7 @@ const RoomMessages = () => {
                  label: 'Delete',
                  icon: <Delete className={'w-[20px] h-[20px] mr-2 mb-0.5'} />,
                  onClick: () => {
-                    openModal(
-                       <DeleteModal location="message" type={contextMenu.type} fullPath={contextMenu.fullPath} isUpdated={contextMenu.isUpdated} />
-                    )
+                    openModal(<DeleteModal location="message" />)
                     closeContextMenu()
                  },
               },

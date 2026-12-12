@@ -13,7 +13,8 @@ export const roomApi = createApi({
          query: () => ({
             url: '/room/all',
          }),
-         providesTags: (result) => (result ? [...result.map(({ id }) => ({ type: 'Room' as const, id }))] : [{ type: 'Room' }]),
+         providesTags: (result) =>
+            result ? [...result.map(({ id }) => ({ type: 'Room' as const, id })), { type: 'Room', id: 'LIST' }] : [{ type: 'Room', id: 'LIST' }],
       }),
       getAllMessages: build.query({
          query: (id: string) => ({
@@ -25,6 +26,13 @@ export const roomApi = createApi({
             url: `/message/all-versions?messageId=${id}`,
          }),
          providesTags: (result, error, id) => [{ type: 'MessageVersions', id }],
+      }),
+      deleteMessage: build.mutation<{ messageId: string; fullPaths: string[] }, { messageId: string }>({
+         query: ({ messageId }) => ({
+            url: '/message',
+            method: 'DELETE',
+            body: { messageId },
+         }),
       }),
       deleteMessageVersion: build.mutation<{ messageId: string; unusedFullPath: string | null }, { versionId: string; messageId: string }>({
          query: ({ versionId }) => ({
@@ -98,5 +106,6 @@ export const {
    useSearchRoomsQuery,
    useCreateNewDirectRoomMutation,
    useGetAllMessageVersionsQuery,
+   useDeleteMessageMutation,
    useDeleteMessageVersionMutation,
 } = roomApi

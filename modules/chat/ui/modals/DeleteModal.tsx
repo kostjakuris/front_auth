@@ -1,7 +1,8 @@
 'use client'
-import React, { FC } from 'react'
+import React, { FC, useState } from 'react'
 
 import { motion } from 'framer-motion'
+import { ClipLoader } from 'react-spinners'
 
 import { useModal } from '@/shared/ui'
 
@@ -13,36 +14,54 @@ import styles from './modals.module.scss'
 
 interface DeleteModalProps {
    location: 'room' | 'message' | 'version'
-   type?: string
-   fullPath?: string
-   isUpdated?: boolean
    /** Required for `location="version"`. */
    versionId?: string
 }
 
-const DeleteModal: FC<DeleteModalProps> = ({ location, type, fullPath, isUpdated, versionId }) => {
+const DeleteModal: FC<DeleteModalProps> = ({ location, versionId }) => {
    const { closeModal } = useModal()
-   const { deleteMessage } = useDeleteMessage({ type, fullPath, isUpdated })
+   const { deleteMessage } = useDeleteMessage()
    const { deleteChosenRoom } = useDeleteRoom()
    const { deleteMessageVersion } = useDeleteMessageVersion()
+   const [isDeleting, setIsDeleting] = useState(false)
 
    const deleteOneMessage = async () => {
-      await deleteMessage()
-      closeModal()
+      try {
+         setIsDeleting(true)
+         await deleteMessage()
+         closeModal()
+      } catch (error) {
+         setIsDeleting(false)
+         console.error('Failed to delete message', error)
+      } finally {
+         setIsDeleting(false)
+      }
    }
 
    const deleteOneRoom = async () => {
-      await deleteChosenRoom()
-      closeModal()
+      try {
+         setIsDeleting(true)
+         await deleteChosenRoom()
+         closeModal()
+      } catch (error) {
+         setIsDeleting(false)
+         console.error('Failed to delete room', error)
+      } finally {
+         setIsDeleting(false)
+      }
    }
 
    const deleteOneVersion = async () => {
       if (!versionId) return
       try {
+         setIsDeleting(true)
          await deleteMessageVersion(versionId)
          closeModal()
       } catch (error) {
+         setIsDeleting(false)
          console.error('Failed to delete message version', error)
+      } finally {
+         setIsDeleting(false)
       }
    }
 
@@ -55,8 +74,9 @@ const DeleteModal: FC<DeleteModalProps> = ({ location, type, fullPath, isUpdated
             <button className={styles.delete__cancelButton} onClick={closeModal}>
                Cancel
             </button>
-            <button className={styles.delete__deleteButton} onClick={onDelete}>
-               Delete
+            <button className={styles.delete__deleteButton} onClick={onDelete} disabled={isDeleting}>
+               <span className={isDeleting ? 'invisible' : undefined}>Delete</span>
+               {isDeleting && <ClipLoader size={18} color={'white'} cssOverride={{ display: 'block' }} />}
             </button>
          </div>
       </motion.div>
