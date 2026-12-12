@@ -116,7 +116,7 @@ const SendModal: FC<SendImageModalProps> = ({ selectedFile }) => {
                   <File />
                </span>
                <div>
-                  <p className={`${styles.send__text} mt-0! font-medium!`}>{formatFileName(chosenFile.name)}</p>
+                  <p className={`${styles.send__text} mt-0! text-left! font-medium!`}>{formatFileName(chosenFile.name)}</p>
                   <p className={'mt-[5px] leading-[100%] text-white/70 text-[16px]'}>{formatFileSize(chosenFile.size)}</p>
                </div>
             </div>
